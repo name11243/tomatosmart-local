@@ -1,0 +1,7 @@
+# CPU runtime pinned to the checkpoint's Ultralytics version.
+# Local deployment adaptation: the PyTorch CPU wheels are vendored in ./wheels
+# (download.pytorch.org is unreachable from this machine's Docker network).
+--find-links /app/wheels
+torch==2.9.0+cpu
+torchvision==0.24.0+cpu
+ultralytics==8.3.223

@@ -1,0 +1,33 @@
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+backend/data/
+dist/
+*.log
+.env
+.env.*
+!.env.example
+*.py[cod]
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+.idea/
+
+backend/real-data/
+data/
+backend/models/*.pt
+backend/models/*.onnx
+backend/models/*.engine
+
+# WorkBuddy session workspace data
+.workbuddy/
+
+# Local vendored torch wheels (deployment-only)
+wheels/

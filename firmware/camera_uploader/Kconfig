@@ -1,0 +1,46 @@
+menu "Camera uploader (tomato server)"
+
+    config CAMERA_UPLOADER_URL
+        string "Photo ingest URL used by the switch"
+        default "http://10.72.35.185:500/snapshot"
+        help
+            平台照片接收服务的完整地址，格式 http://<电脑局域网IP>:500/snapshot。
+            电脑 IP 变化时需要修改这里（或 CANCEL 后在代码里覆盖 cfg.url）。
+            现在平台电脑的局域网 IP 是 10.72.35.185（NANANA 网络）；
+            若电脑在 WIFItomatoSmart 内网（192.168.31.10），改为 http://192.168.31.10:500/snapshot。
+
+    config CAMERA_UPLOADER_INTERVAL_MS
+        int "Minimum upload interval (ms)"
+        range 2000 59000
+        default 20000
+        help
+            两次上传之间的最小间隔，默认 20000ms。
+            平台超过 60 秒收不到新照片会判定为过期，所以不要大于 59000。
+
+    config CAMERA_UPLOADER_TIMEOUT_MS
+        int "HTTP request timeout (ms)"
+        range 1000 30000
+        default 8000
+
+    config CAMERA_UPLOADER_MAX_FRAME_BYTES
+        int "Max JPEG frame size (bytes)"
+        range 65536 8388608
+        default 524288
+        help
+            超过该大小的帧会被丢弃；平台接收上限为 8 MB。
+
+    config CAMERA_UPLOADER_STACK_SIZE
+        int "Uploader task stack size (bytes)"
+        default 6144
+
+    config CAMERA_UPLOADER_TASK_PRIORITY
+        int "Uploader task priority"
+        default 5
+
+    config CAMERA_UPLOADER_USE_PSRAM
+        bool "Prefer PSRAM for frame buffers"
+        default y
+        help
+            优先把帧缓冲分配到 PSRAM；没有 PSRAM 时自动回退到内部 RAM。
+
+endmenu

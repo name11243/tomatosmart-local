@@ -1,0 +1,49 @@
+# Local deployment override (not part of the upstream repository).
+# Routes build traffic through mirrors reachable from this machine, adds a local MQTT
+# broker (replaces the original machine's native EMQX) and a local Ollama service.
+services:
+  api:
+    build:
+      args:
+        DEBIAN_MIRROR: https://mirrors.tuna.tsinghua.edu.cn
+        PIP_INDEX_URL: https://pypi.tuna.tsinghua.edu.cn/simple
+        VISION_PIP_INDEX: https://pypi.tuna.tsinghua.edu.cn/simple
+    environment:
+      # Local Ollama runs as a sibling container (see `ollama` service below).
+      HYDRO_OLLAMA_URL: http://ollama:11434
+  web:
+    build:
+      args:
+        NPM_REGISTRY: https://registry.npmmirror.com
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: hydroponic-mqtt
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./data/mosquitto:/mosquitto/data
+    ports:
+      # Device and MQTTX clients connect to <host>:1883; the api container uses mqtt:1883.
+      - "1883:1883"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_pub -h 127.0.0.1 -p 1883 -t healthcheck -m ok || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+  ollama:
+    image: ollama/ollama:latest
+    container_name: hydroponic-ollama
+    volumes:
+      - ./data/ollama:/root/.ollama
+    environment:
+      OLLAMA_KEEP_ALIVE: 30m
+    ports:
+      - "127.0.0.1:11434:11434"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
